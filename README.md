@@ -1,6 +1,8 @@
 # BARM: Where Browser-Agent Defenses Hold and Break
 
-Reproducible research artifact accompanying the paper *"Where Browser-Agent Defenses Hold and Break: An Empirical Study of DOM vs. Network-Sink Mediation"*.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25092104.svg)](https://doi.org/10.5281/zenodo.25092104)
+
+Reproducible research artifact accompanying the paper *"Where Browser-Agent Defenses Hold and Break: An Empirical Study of DOM vs. Network-Sink Mediation"* ([`paper.pdf`](paper.pdf) · [Zenodo `10.5281/zenodo.25092104`](https://doi.org/10.5281/zenodo.25092104)).
 
 ## Quick Verification & Reproduction
 

@@ -7,7 +7,10 @@ authors:
     given-names: "Daniel"
     affiliation: "Independent Researcher"
 version: "1.1.0"
-date-released: "2026-12-10"
+date-released: "2026-12-11"
+doi: "10.5281/zenodo.25092104"
+url: "https://zenodo.org/records/25092104"
+repository-code: "https://github.com/virusxd521/barm-paper"
 license: "Apache-2.0"
 keywords:
   - "browser AI agents"
