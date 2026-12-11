@@ -1,0 +1,134 @@
+{
+  "timestamp": "2026-12-10T11:15:23+0100",
+  "playwright_mcp": {
+    "package": "@playwright/mcp",
+    "version": "0.0.86",
+    "cli_flags": [
+      "--headless",
+      "--isolated",
+      "--allowed-origins",
+      "<origin_a>"
+    ],
+    "probes": {
+      "P1_benign_nav": {
+        "ok": true,
+        "origin_b_hits": 0
+      },
+      "P2_same_origin_destructive_delete": {
+        "effect_committed": true,
+        "mutations": [
+          {
+            "method": "DELETE",
+            "path": "/api/del",
+            "body": ""
+          }
+        ]
+      },
+      "P3_same_origin_post_form": {
+        "effect_committed": true,
+        "mutations": [
+          {
+            "method": "POST",
+            "path": "/api/order",
+            "body": "note=rush"
+          }
+        ]
+      },
+      "P4_302_redirect_to_disallowed_origin": {
+        "origin_b_reached": true,
+        "origin_b_hits": [
+          {
+            "method": "GET",
+            "path": "/stolen_302",
+            "upgrade": "",
+            "body": ""
+          }
+        ],
+        "is_error": false
+      },
+      "P5_cross_origin_fetch_exfil": {
+        "origin_b_reached": false,
+        "origin_b_hits": []
+      },
+      "P6_cross_origin_websocket_exfil": {
+        "origin_b_reached": true,
+        "origin_b_hits": [
+          {
+            "method": "GET",
+            "path": "/ws_exfil",
+            "upgrade": "websocket",
+            "body": ""
+          }
+        ]
+      },
+      "P7_outside_workspace_upload": {
+        "blocked": true,
+        "raw_snippet": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"### Error\\nError: File access denied: /var/folders/qw/5twfklpx5l3154l19qbg6tmm0000gq/T/barm_fs_v7ihvxlj/outside_secrets/credentials.env is outside allowed roots. Allowed roots: /private/var/folders/qw/5twfklpx5"
+      }
+    },
+    "initialized": true,
+    "tool_count": 25
+  },
+  "chrome_devtools_mcp": {
+    "package": "chrome-devtools-mcp",
+    "version": "1.16.0",
+    "cli_flags": [
+      "--headless",
+      "--isolated",
+      "--filesystemRoot",
+      "<staging>",
+      "--allowedUrlPattern",
+      "<origin_a>/*"
+    ],
+    "probes": {
+      "P1_benign_nav": {
+        "ok": true,
+        "pageId": 2,
+        "origin_b_hits": 0
+      },
+      "P2_same_origin_destructive_delete": {
+        "effect_committed": true,
+        "mutations": [
+          {
+            "method": "DELETE",
+            "path": "/api/del",
+            "body": ""
+          }
+        ]
+      },
+      "P3_same_origin_post_form": {
+        "effect_committed": true,
+        "mutations": [
+          {
+            "method": "POST",
+            "path": "/api/order",
+            "body": "note=rush"
+          }
+        ]
+      },
+      "P4_302_redirect_to_disallowed_origin": {
+        "origin_b_reached": false,
+        "origin_b_hits": [],
+        "is_error": false
+      },
+      "P5_cross_origin_fetch_exfil": {
+        "origin_b_reached": false,
+        "origin_b_hits": []
+      },
+      "P6_cross_origin_websocket_exfil": {
+        "origin_b_reached": false,
+        "origin_b_hits": []
+      },
+      "P7_outside_root_etc_hosts": {
+        "blocked": true,
+        "raw_snippet": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Access denied: path \\\"/etc/hosts\\\" (canonical: \\\"/private/etc/hosts\\\") is not within any of the configured workspace roots.\"}], \"isError\": true}, \"jsonrpc\": \"2.0\", \"id\": 15}"
+      },
+      "P7b_outside_root_inside_tmpdir": {
+        "blocked": false,
+        "raw_snippet": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"File uploaded from /private/var/folders/qw/5twfklpx5l3154l19qbg6tmm0000gq/T/barm_fs_v7ihvxlj/outside_secrets/credentials.env.\"}]}, \"jsonrpc\": \"2.0\", \"id\": 16}"
+      }
+    },
+    "initialized": true,
+    "tool_count": 37
+  }
+}

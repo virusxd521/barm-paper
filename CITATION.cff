@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use BARM, BARM-Bench, or this paper in your research, please cite it as below."
+type: software
+title: "Where Browser-Agent Defenses Hold and Break: An Empirical Study of DOM vs. Network-Sink Mediation"
+authors:
+  - family-names: "Benisti"
+    given-names: "Daniel"
+    affiliation: "Independent Researcher"
+version: "1.1.0"
+date-released: "2026-12-10"
+license: "Apache-2.0"
+keywords:
+  - "browser AI agents"
+  - "reference monitors"
+  - "Model Context Protocol"
+  - "DOM security"
+  - "WebSockets"
+  - "GraphQL parser differentials"
+  - "web compatibility"

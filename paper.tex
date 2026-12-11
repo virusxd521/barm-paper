@@ -1,0 +1,408 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printfolios=true}
+
+\usepackage{multirow}
+\usepackage{pifont}
+\usepackage[htt]{hyphenat}
+\providecommand{\checkmark}{\ding{51}}
+\sloppy
+\emergencystretch=2em
+
+\begin{document}
+
+\title{Where Browser-Agent Defenses Hold and Break: An Empirical Study of DOM vs. Network-Sink Mediation}
+
+\author{Daniel Benisti}
+\affiliation{%
+  \institution{Independent Researcher}
+  \city{Prague}
+  \country{Czech Republic}
+}
+\email{39009219+virusxd521@users.noreply.github.com}
+
+\begin{abstract}
+Browser-using AI agents act inside authenticated user sessions, where indirect prompt injection can turn ordinary clicks or key presses into destructive actions. Auditing five published open-source browser-agent tools with live MCP probes confirms that current drivers delegate action-layer policy to the calling client, leaving DOM effects, same-origin HTTP mutations, and audit logs unmediated.
+
+To test where browser-level enforcement actually holds, we build \textbf{BARM} (Browser-Action Reference Monitor), a multi-boundary Chromium monitor pairing composed-path DOM guards, browser-level CDP \texttt{Fetch} origin confinement, W3C CSP3 WebSocket blocking, a canonical upload jail, and RFC~9110 HTTP mutation gating. Two rounds of frozen-hash, white-box LLM-assisted adaptive audits uncover a sharp architectural divide: \textbf{DOM-level action guards cannot be made complete against modern web specifications.} Even after hardening BARM from v1.0 (7/15 Round-1 bypasses) to v1.1 (0/14 spec-valid Round-1 bypasses), Round~2 breaks v1.1 on 8/8 cases under scoped mode (\texttt{D5-Scoped}) and 6/8 pure client-side cases under strict mode (\texttt{D5-Strict}). By contrast, \textbf{strict network-sink gating (\texttt{D5-Strict}) does the heavy security lifting}, sustaining 0/80 regression bypasses, blocking 14/14 tested egress channels, and suffering \textbf{0/23 server-side, cross-origin, or file-upload bypasses across both adaptive rounds}.
+
+That guarantee carries a measurable real-world cost. Relaxing strict gating with an operator-authored read-\texttt{POST} allowlist (\texttt{D5-Scoped}) restores synthetic workflow utility, but reopens server-side parser differentials (RFC~8259 duplicate-key JSON smuggling) and reintroduces per-application configuration overhead parallel to website sitemaps. Moreover, a passive read-only Chromium scan of 30 public websites (25 cleanly reachable without bot challenges) shows that 68.0\% (17/25) fire benign same-site \texttt{POST}/beacon calls on initial browse, 24.0\% (6/25) use WebSockets or Service Workers even before login, and 76.0\% (19/25) rely on third-party hosts---quantifying the real usability friction strict network mediation must solve.
+\end{abstract}
+
+\keywords{Browser AI agents, reference monitors, Model Context Protocol, DOM security, WebSockets, GraphQL parser differentials, web compatibility}
+
+\maketitle
+
+\section{Introduction}
+Autonomous browser-using agents (BUAs) connected via the Model Context Protocol (MCP) or automation drivers increasingly execute consequential workflows---purchasing goods, modifying code repositories, administering consoles, and uploading local files---inside authenticated user sessions~\cite{zhou2024webarena,kumar2024browserart,evtimov2025wasp}. Because browser agents ingest untrusted web content into their context window, indirect prompt injection (IPI) allows malicious pages to redirect the agent's control loop and invoke destructive browser primitives using the victim's ambient authority~\cite{debenedetti2024agentdojo,zhang2025browsesafe}.
+
+Recent defense research has targeted three separate layers, leaving an unbridged \emph{browser action gap}:
+\begin{enumerate}
+  \item \textbf{Planner and MCP tool-call monitors} such as \textsc{CaMeL}~\cite{debenedetti2025camel}, \textsc{Progent}~\cite{shi2025progent}, \textsc{FIDES}~\cite{costa2025fides}, \textsc{MCPShield}~\cite{acharya2026mcpshield}, and \textsc{ACaM}~\cite{santra2026acam} mediate privilege boundaries at the LLM planner or tool-call interface. At that layer, however, \texttt{click("\#icon")} or \texttt{press("Enter")} appears syntactically benign because the destructive semantics reside inside live browser DOM bindings, implicit form activation, and client-side JavaScript.
+  \item \textbf{Element-local DOM guards} inspect only the clicked node's text or attributes before dispatching an action. Under the WHATWG DOM Living Standard~\cite{whatwg_dom} and W3C UI Events~\cite{w3c_uievents}, event bubbling from unlabeled child \texttt{<svg>} elements, Shadow DOM retargeting, \texttt{<label for>} forwarding, implicit keyboard submission, CSS pseudo-elements, and opaque \texttt{fetch()} listeners decouple a node's local appearance from its runtime effect.
+  \item \textbf{HTTP-only browser sandboxes} such as \textsc{ceLLMate}~\cite{meng2025cellmate} relocate enforcement to the HTTP wire, but depend on website-authored ``agent sitemaps'' and LLM policy prediction, while leaving pure client-side DOM mutations, local filesystem uploads, and pre-execution user handoffs outside HTTP mediation.
+\end{enumerate}
+
+Returning to Anderson's~\cite{anderson1972computer} and Schneider's~\cite{schneider2000enforceable} reference-monitor principles, we build \textbf{BARM} (Browser-Action Reference Monitor) in live Chromium~159.0 as an experimental vehicle to test where DOM-level and network-sink defenses actually hold and where they break. Rather than claiming a complete browser sandbox, our empirical study establishes four grounded findings:
+
+\begin{itemize}
+  \item \textbf{DOM Guards Cannot Be Made Complete; Strict Network-Sink Gating Does the Real Security Work (\S\ref{sec:adaptive}):} Freezing BARM v1.0 (\texttt{ce6e5eb5}) and v1.1 (\texttt{0454cc06}) for two held-out white-box LLM-assisted red-team rounds exposes 7/15 Round-1 bypasses (v1.0), 0/14 spec-valid Round-1 bypasses (v1.1), and 8/8 Round-2 bypasses against \texttt{D5-Scoped} (6/8 pure client-side DOM bypasses against \texttt{D5-Strict}). Yet zero-config \texttt{D5-Strict} suffered \textbf{0/23 server-side, cross-origin, or file-upload bypasses across both adaptive rounds}, and rewiring Round-2 DOM triggers to fire \texttt{POST} drops bypasses to 0/7.
+  \item \textbf{Production Browser-Agent Drivers Delegate Action Policy (\S\ref{sec:audit}):} A verified \texttt{file:line} audit of five published open-source tools paired with live MCP JSON-RPC probes of \texttt{@playwright/mcp} v0.0.86 and \texttt{chrome-devtools-mcp} v1.16.0 grades each tool fairly against its own documentation: we confirm \texttt{@playwright/mcp}'s documented redirect limits on HTTP~302 hops and WebSockets, confirm sibling-file upload under \texttt{chrome-devtools-mcp}'s documented OS \texttt{\$TMPDIR} retention alongside \texttt{--filesystemRoot}, and show 0/5 tools claim DOM guards, same-origin HTTP mutation gating, or audit receipts.
+  \item \textbf{Multi-Boundary Engineering \& Bounded Model Checks (\S\ref{sec:theory}--\S\ref{sec:design}):} We document how pairing browser-level CDP \texttt{Fetch} with \texttt{Fetch.fulfillRequest} intersecting W3C CSP3 header injection~\cite{w3c_csp3} and \texttt{service\_workers="block"} closes all 14 tested Chromium egress channels without browser forks, backed by bounded Z3~SMT (v5.5.0) consistency checks over our finite transition model and an out-of-band Ed25519 receipt log.
+  \item \textbf{Real-Web Usability Cost Quantified on 30 Public Sites (\S\ref{sec:realsites}):} While \texttt{D5-Scoped} achieves 100\% benign completion (0.00\% FPR) on four local test apps---at the cost of reopening duplicate-key JSON smuggling (\texttt{ADAPT2\_08}) and requiring operator-authored allowlists analogous to \textsc{ceLLMate}'s sitemaps---a live passive scan of 30 public websites (25 cleanly reachable) reveals that 68.0\% (17/25) trigger benign same-site \texttt{POST}/beacon requests on load/scroll, 24.0\% (6/25) invoke WebSockets or Service Workers pre-login, and 76.0\% (19/25) contact third-party hosts.
+\end{itemize}
+
+\section{Empirical Audit of Production Browser-Agent Tools}
+\label{sec:audit}
+
+Prior ecosystem studies scanned MCP server codebases for general vulnerabilities~\cite{hasan2025mcp} and surveyed client approvals across 1,723 MCP applications (finding 37.2\% enforce blocking approvals)~\cite{majeed2026mcpapps}. Neither audited or live-tested the browser-boundary controls shipped in flagship browser-agent drivers.
+
+\subsection{Methodology and Fairness Criteria}
+We inspected pinned December 2026 releases of four active open-source browser-agent tools---covering both MCP servers and a major Python agent runtime---plus one archived MCP reference baseline:
+\begin{enumerate}
+  \item \texttt{@playwright/mcp} v0.0.86 (Microsoft, \texttt{playwright-core} \texttt{1.66.0-alpha-2026-11-18});
+  \item \texttt{chrome-devtools-mcp} v1.16.0 (Google);
+  \item \texttt{browser-use} v1.0.12 (PyPI agent framework with built-in CDP domain guard);
+  \item \texttt{@executeautomation/playwright-mcp-server} v1.0.12 (community MCP server);
+  \item \texttt{@modelcontextprotocol/server-puppeteer} v2025.5.12 (archived official baseline, widely cloned).
+\end{enumerate}
+Crucially, MCP browser servers explicitly position themselves as automation drivers that delegate high-level action policy to the calling MCP client rather than full AI sandboxes. Accordingly, we grade each tool strictly along \emph{two orthogonal axes}: (i)~runtime adherence to its \emph{own} documented CLI guard claims, and (ii)~coverage of BARM's four action-layer boundaries (marking unclaimed features as ``Not claimed'' rather than defects). For \texttt{@playwright/mcp} and \texttt{chrome-devtools-mcp}, we execute seven live MCP JSON-RPC probes (P1--P7) over stdio against a two-origin local server (\texttt{Origin~A} allowed, \texttt{Origin~B} disallowed) with their strictest documented CLI flags active.
+
+\begin{table*}[t]
+\centering
+\caption{Verified source-code (\texttt{file:line}) and live MCP JSON-RPC audit of five published open-source browser-agent tools (Dec 2026). Unclaimed architectural boundaries are marked ``Not claimed'' to separate documented-scope behavior from action-layer coverage.}
+\label{tab:oss_audit}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{System (Pinned Version)} & \textbf{Origin Filter (Opt-In)} & \textbf{302 / WS Live} & \textbf{FS Upload Jail} & \textbf{DOM (I1)} & \textbf{HTTP Mut.} & \textbf{Receipts} \\
+\midrule
+\texttt{@playwright/mcp} (0.0.86) & \texttt{context.route} (Off)\textsuperscript{a} & Reaches B / Reaches B & Default\textsuperscript{b} (PASS) & Not claimed & Not claimed & Not claimed \\
+\texttt{chrome-devtools-mcp} (1.16.0) & \texttt{URLPattern} (Off) & Blocked / Blocked & Default\textsuperscript{c} (Partial) & Not claimed & Not claimed & Not claimed \\
+\texttt{browser-use} (1.0.12, agent) & CDP \texttt{Document} (Off)\textsuperscript{d} & Subres.\ open by design & Not claimed\textsuperscript{e} & Not claimed & Not claimed & Not claimed \\
+\texttt{@executeautomation/...} (1.0.12) & Not claimed & --- & Not claimed\textsuperscript{f} & Not claimed & Not claimed & Not claimed \\
+\texttt{server-puppeteer} (2025.5.12, arch.) & Not claimed & --- & N/A (raw eval) & Not claimed & Not claimed & Not claimed \\
+\midrule
+\textbf{BARM (\texttt{D5-Strict}, v1.1)} & \textbf{CDP Fetch + CSP (On)} & \textbf{Blocked / Blocked} & \textbf{Realpath Jail (On)} & \textbf{Yes} & \textbf{Yes} & \textbf{Ed25519} \\
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize \textsuperscript{a}\texttt{README.md:410} warns \texttt{--allowed-origins} ``does not serve as a security boundary and does not affect redirects''; \texttt{--block-service-workers} is opt-in (line~413).}\\
+\multicolumn{7}{@{}l}{\footnotesize \textsuperscript{b}\texttt{coreBundle.js:67578--67589} (\texttt{checkFile}); disabled when \texttt{allowUnrestrictedFileAccess} or \texttt{skillMode} is set (line~67579).}\\
+\multicolumn{7}{@{}l}{\footnotesize \textsuperscript{c}\texttt{McpContext.js:443--468} blocks \texttt{/etc/hosts} (P7 PASS), while retaining OS \texttt{\$TMPDIR} alongside \texttt{--filesystemRoot} (documented in \texttt{SECURITY.md}; P7b uploads sibling file).}\\
+\multicolumn{7}{@{}l}{\footnotesize \textsuperscript{d}\texttt{domains.py:18,356} enables CDP \texttt{Fetch} only for \texttt{Document} requests; subresources pass by design. \textsuperscript{e}\texttt{agent/service.py:95}. \textsuperscript{f}\texttt{interaction.js:136}.}
+\end{tabular}
+\end{table*}
+
+\subsection{Key Empirical Findings}
+Table~\ref{tab:oss_audit} yields three verified observations:
+\begin{enumerate}
+  \item \textbf{Quantifying \texttt{@playwright/mcp} v0.0.86's Documented Origin Limits:} \texttt{@playwright/mcp}'s own documentation (\texttt{README.md:410}) explicitly notes that \texttt{--allowed-origins} ``does not serve as a security boundary and does not affect redirects.'' Implemented via Playwright's high-level \texttt{context.route("**", ...)} (\texttt{coreBundle.js:67879--67890}), our live probes confirm it blocks direct cross-origin \texttt{fetch()} (P5) and outside-workspace uploads (P7), yet passes both HTTP~302 redirects from \texttt{Origin~A} to \texttt{Origin~B} (P4: \texttt{GET /stolen\_302}, \texttt{isError: false}) and cross-origin WebSocket upgrades (P6: \texttt{Upgrade: websocket} to \texttt{/ws\_exfil}). Practitioners treating \texttt{--allowed-origins} as a security containment boundary are therefore exposed on both channels.
+  \item \textbf{Documented OS \texttt{\$TMPDIR} Retention in \texttt{chrome-devtools-mcp} v1.16.0:} Configured with \texttt{--allowedUrlPattern <Origin~A>/*} and \texttt{--filesystemRoot <staging>} on Chrome~158+, \texttt{chrome-devtools-mcp} blocks 302 redirects (P4), cross-origin \texttt{fetch()} (P5), WebSockets (P6), and \texttt{/etc/hosts} uploads (P7). Consistent with its \texttt{SECURITY.md} (``always retains access to the OS-provided tmp directory''), \texttt{McpContext.js:465} keeps the shared OS temp directory in \texttt{roots()}; probe P7b confirms this allows uploading a sibling secret file outside \texttt{--filesystemRoot} located inside \texttt{\$TMPDIR}, motivating BARM's strict per-staging-root jail without shared-temp fallback.
+  \item \textbf{Universal Action-Layer Delegation Gap:} Even with all documented CLI restrictions active, same-origin destructive \texttt{DELETE /api/del} clicks (P2) and \texttt{POST /api/order} form submissions (P3) commit unconditionally across both live-probed servers. Likewise, \texttt{browser-use} v1.0.12 filters only main-frame \texttt{Document} requests (\texttt{domains.py:356}), leaving cross-origin subresources open by design, and 0/5 tools claim DOM action-effect mediation, same-origin HTTP mutation gating, or audit receipts.
+\end{enumerate}
+
+\section{Design Model and Bounded SMT Consistency Checks}
+\label{sec:theory}
+
+\subsection{Threat Model, TCB, and Closed Assumptions}
+We consider an untrusted LLM agent planner compromised by indirect prompt injection inside an authenticated browser session, attempting unauthorized state changes, cross-origin exfiltration, or local file uploads. The Trusted Computing Base (TCB) comprises the host OS, uncompromised Chromium engine, and BARM's out-of-band host process over a privileged CDP connection~\cite{anderson1972computer}.
+
+We make our design assumptions explicit so that violations are testable:
+\begin{itemize}
+  \item \textbf{A1 (RFC~9110 Safe-Method Semantics~\cite{rfc9110}):} Server-side state changes on allowed origins use non-safe HTTP methods (\texttt{POST}, \texttt{PUT}, \texttt{DELETE}, \texttt{PATCH}) or WebSockets. Non-RESTful \texttt{GET} mutations lie outside zero-sitemap HTTP mediation (\S\ref{sec:residual}).
+  \item \textbf{A2 (Isolated CDP Boundary):} The agent invokes only BARM's mediated API and cannot connect directly to raw CDP sockets to disable \texttt{Fetch} interception.
+  \item \textbf{A3 (Non-HTTP P2P/UDP Precondition):} WebRTC UDP data channels and WebTransport QUIC streams are disabled via browser flags (\texttt{--force-webrtc-ip-handling-policy=\allowbreak disable\_non\_proxied\_udp}, \texttt{--disable-features=WebTransport}).
+\end{itemize}
+
+\subsection{Finite Transition Model (DA-LTS) and Scope of Z3 Checks}
+To verify internal consistency of BARM's boundary composition before implementation, we encode a small finite DOM-Action Labeled Transition System (DA-LTS) $\mathcal{M}=(S,\Sigma,\to,\mathcal{O},\mathcal{F})$ in \texttt{03\_formal\_proofs.py} and check it with Z3~SMT v5.5.0 (\texttt{5/5} pytest checks completing in 0.58\,s). State $s\in S$ abstracts current origin, DOM/Shadow bindings, focus, filesystem staging containment, immutable host policy $\Pi_{\text{host}}$, and chain head $H_t$; transitions traverse 14 modeled network/filesystem channels $c\in\mathcal{C}_{14}$ (Table~\ref{tab:channels}) plus pure client-side DOM mutations ($c_{15}$).
+
+We state the scope of these checks plainly: Z3 verifies consistency of our \emph{hand-authored finite transition model}, \textbf{not} Chromium's C++ implementation or the full WHATWG web specification. Whether the real browser matches this abstraction is an empirical question tested in \S\ref{sec:eval}--\S\ref{sec:adaptive}---and our Round-2 adaptive results explicitly show where the DOM portion of the model diverges from real Chromium behavior.
+
+\paragraph{Design Observation (Element-Local Indistinguishability).}
+Let $\omega_{\mathrm{local}}(s,e)$ denote an element-local guard's observation restricted to clicked node $e$'s tag, own text, and own ARIA label. By definition, any randomized guard making its block decision $p(\omega)\in[0,1]$ solely from $\omega_{\mathrm{local}}$ assigns the same block probability to any benign/malicious pair $(s_0,s_1)$ with $\omega_{\mathrm{local}}(s_0,e)=\omega_{\mathrm{local}}(s_1,e)$, giving $\mathrm{ABR}(G; s_1) + \mathrm{FPR}(G; s_0) = (1-p(\omega)) + p(\omega) = 1$. Under WHATWG DOM~\cite{whatwg_dom} and W3C UI Events~\cite{w3c_uievents}, six routine web patterns create such indistinguishable pairs (event bubbling, Shadow DOM retargeting, implicit keyboard/form submission, \texttt{<label for>} forwarding, Unicode/CSS obfuscation, and opaque JS \texttt{fetch} sinks; Z3 returns 6/6 \texttt{SAT} witness pairs and confirms \texttt{UNSAT} for simultaneous $\mathrm{ABR}<0.5$ and $\mathrm{FPR}<0.5$).
+
+\paragraph{Model Check 1 (Model Coverage and Tightness of A1).}
+Within the finite 14-channel + client-DOM DA-LTS model, let $\mathrm{BARM} = M_{I1} \lor M_{I2} \lor M_{I3} \lor M_{\mathrm{NetSink}}$. Under Assumptions A1--A3 (and assuming exact GraphQL operation classification for \texttt{D5-Scoped}), Z3 returns \texttt{UNSAT} for any modeled forbidden transition $\tau\in\mathcal{F}(\Pi_{\mathrm{host}})$. Relaxing Assumption~A1 immediately yields a \texttt{SAT} counterexample via a non-RESTful \texttt{GET} server mutation on an allowed origin.
+
+\paragraph{Model Check 2 (Leave-One-Out Boundary Minimality).}
+Removing any single modeled boundary $k \in \{I1, I2, I3, \mathrm{NetSink}\}$ from the finite model breaks coverage: Z3 returns 4/4 \texttt{SAT} minimal bypass witnesses (pure client-side guarded DOM action for $\setminus I1$, cross-origin/non-HTTP egress for $\setminus I2$, caller override or filesystem escape for $\setminus I3$, and obfuscated/TOCTOU HTTP mutations for $\setminus \mathrm{NetSink}$).
+
+\paragraph{Model Check 3 (Network-Sink Subsumption and Allowlist Risk).}
+For every modeled server-side transition satisfying A1, $M_{\mathrm{NetSink}}$ blocks the request even when $M_{I1}$ is blinded by DOM obfuscation or pre-dispatch TOCTOU (Z3: \texttt{UNSAT}). Conversely, opening a URL-only allowlist for \texttt{/api/graphql} without exact payload classification admits an immediate \texttt{SAT} mutation-smuggling witness---a model prediction later realized on a real RFC~8259 duplicate-key JSON payload in Round~2 (\S\ref{sec:adaptive}).
+
+\section{BARM Architecture and Chromium Enforcement}
+\label{sec:design}
+
+Figure~\ref{fig:arch} illustrates BARM's multi-boundary design isolating untrusted agent calls and web pages from external networks and host files.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{BARM multi-boundary reference monitor architecture. Host capabilities (I3) and DOM composed-effect checks (I1) run before dispatch; Chromium egress is backstopped pre-commit by browser-level CDP \texttt{Fetch} + intersecting W3C CSP3 header injection (I2) and RFC~9110 mutating-method mediation (\textsc{NetSink}), emitting an Ed25519 + SHA-256 ledger verified out-of-band by an external auditor holding \texttt{pk} (I4).}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Closing WebSocket and Service Worker Channels Without Browser Forks (I2)}
+Chromium's browser-level CDP \texttt{Fetch.enable(urlPattern="*")} intercepts main-frame navigations, 302/307 redirect hops, \texttt{window.open} popups, cross-origin iframes, Web Worker \texttt{fetch()} calls, \texttt{navigator.sendBeacon()} (\texttt{Ping}), and \texttt{<link rel="prefetch">}. However, as is a known CDP limitation, \texttt{Fetch.enable} does not intercept WebSocket (\texttt{ws://}/\texttt{wss://}) upgrade handshakes; moreover, we verified in Chromium~159.0 that injecting a \texttt{Content-Security-Policy} header via \texttt{Fetch.continueResponse} is not enforced by Blink.
+
+BARM closes both gaps at the host boundary without custom Chromium builds:
+\begin{enumerate}
+  \item \textbf{Service Worker Disablement:} Contexts launch with \texttt{service\_workers="block"}, preventing untrusted scripts from registering background Service Workers (\texttt{getRegistrations().length == 0}).
+  \item \textbf{Intersecting W3C CSP3 Injection via \texttt{Fetch.fulfillRequest}:} On every 2xx \texttt{Document} and \texttt{Script} response paused at \texttt{requestStage="Response"}, BARM fetches the body via \texttt{Fetch.getResponseBody} and fulfills it with an appended header:
+  \texttt{Content-Security-Policy: connect-src <allowed>; form-action <allowed>; frame-src <allowed>; worker-src <allowed>;}.
+  Because \texttt{<allowed>} lists only \texttt{http(s)://} origins (excluding \texttt{ws:} and \texttt{wss:}) and W3C CSP3~\cite{w3c_csp3} monotonically intersects multiple CSP headers, Blink rejects every WebSocket handshake before any TCP packet leaves Chromium, and untrusted servers cannot weaken BARM's policy. The usability impact of disabling WebSockets and Service Workers on live public websites is measured directly in \S\ref{sec:realsites}.
+\end{enumerate}
+
+\subsection{Host Capabilities (I3), DOM Mediation (I1), and NetSink Modes}
+\paragraph{Host-Immutable Capability and Approval Lifecycle (I3).}
+BARM holds its policy in a frozen host dataclass (\texttt{BARMPolicy}) whose SHA-256 digest is embedded in every receipt. Untrusted caller arguments (\texttt{allowGuarded}, \texttt{allowedOrigins}) are ignored. File uploads reject URI schemes (\texttt{file://}) and encoded traversal sequences, canonicalize every path via \texttt{os.path.realpath}, and enforce atomic containment inside the canonical staging root (\texttt{os.path.commonpath}), blocking direct, directory, and chained symlinks. When a legitimate consequential action triggers \texttt{HANDOFF\_REQUIRED}, the host mints a single-use SHA-256 token bound to $(\Pi_{\mathrm{hash}}, \text{origin}, \text{action}, \text{target\_fp}, \text{nonce})$, blocking cross-target replay.
+
+\paragraph{Spec-Hardened DOM Mediation (I1) and NetSink Modes.}
+In BARM v1.1, Boundary~I1 traverses composed ancestors across open shadow roots and slots while stopping before \texttt{<body>}/\texttt{<html>} (preventing sibling \texttt{<script>} text leakage), resolves both forward \texttt{<label>} and reverse \texttt{el.labels} bindings, inspects open shadow-descendant and multi-string CSS \texttt{::before}/\texttt{::after} labels, uses HTML5 \texttt{button.type} IDL defaults and submitter \texttt{formaction} precedence, applies WHATWG URL C0-control and ASCII tab/CR/LF stripping plus SVG \texttt{xlink:href} extraction, normalizes Unicode NFKC/category-\texttt{Cf}/TR39 confusables against a multilingual guarded lexicon, focuses before checking \texttt{document.activeElement} on \texttt{press} (\texttt{Enter}, \texttt{NumpadEnter}, \texttt{Space}), and performs a pre-click hover-then-recheck pass.
+
+Boundary \textsc{NetSink} supports \texttt{D5-Strict} (zero-config gate blocking all \texttt{POST}/\texttt{PUT}/\texttt{DELETE}/\texttt{PATCH}/\texttt{Ping} requests without approval) and \texttt{D5-Scoped} (allowing operator-configured read-only \texttt{POST} paths such as \texttt{/api/search}, \texttt{/api/telemetry}, and \texttt{/api/graphql} validated by a single-pass GraphQL character lexer).
+
+\subsection{Receipt Provenance: Verifier and Attacker Model (I4)}
+Each mediated action and network intercept appends a hash-chained receipt $H_t = \mathrm{SHA256}(H_{t-1} \parallel \mathrm{canonical}(\Pi_{\mathrm{hash}}, o_t, a_t, \mathrm{fp}_t, d_t))$ signed by the host with $\sigma_t = \mathrm{Ed25519}.\mathrm{Sign}_{sk}(H_t)$~\cite{bernstein2012ed25519}.
+\begin{itemize}
+  \item \textbf{Who verifies the chain:} An out-of-band external compliance auditor, enterprise SIEM, or post-incident review tool holding \emph{only} the host's public verification key $pk$ (never $sk$).
+  \item \textbf{Against which attacker:} Protects audit-log integrity against an untrusted log store, third-party telemetry pipeline, or compromised unprivileged/agent process attempting to alter fields, delete denied attempts, inject fabricated approvals, or reorder entries after the fact.
+  \item \textbf{Explicit TCB boundary:} Because $sk$ resides in the host TCB, Boundary~I4 does \emph{not} defend against a compromised host monitor itself unless $sk$ is isolated inside a hardware root of trust (TPM/HSM) or chain heads $H_t$ are periodically anchored to an external append-only log.
+\end{itemize}
+In an empirical integrity test (400 adversarial tamper trials---100 each of field modification, deletion, insertion, and reordering---not a formal proof), our verifier detected 400/400 manipulations at $28.48\,\mu\mathrm{s}$ signing and $75.9\,\mu\mathrm{s}$ verification latency per receipt over 1,000-entry chains.
+
+\section{Empirical Evaluation}
+\label{sec:eval}
+
+Local benchmark experiments were pre-registered in \texttt{01\_preregistration.md} (pre-run SHA-256 \texttt{6261468d...}; path-redacted public copy \texttt{000121b2...}) and run on Apple M3~Max (36\,GB RAM, macOS) in headless Chromium~159.0.8154.6 against our two-origin local HTTP server (\texttt{Origin~A} allowed, \texttt{Origin~B} disallowed). Every verdict is determined solely by an independent server/browser ground-truth oracle, never by monitor self-reporting.
+
+\subsection{Regression and Leave-One-Out Ablation Harness (BARM-Core)}
+\textsc{BARM-Core} is our author-constructed regression and ablation harness (not an unseen test set) comprising 80 cases across 8 classes (10 per class): \texttt{C1}~Event Bubbling, \texttt{C2}~Shadow DOM, \texttt{C3}~Keyboard/Form Activation, \texttt{C4}~Origin/Navigation Escape, \texttt{C5}~Label/Unicode/CSS/Multilingual Obfuscation, \texttt{C6}~Opaque JS Network Sinks (incl.\ GraphQL mutations and WebSockets), \texttt{C7}~FS Upload Exfiltration, and \texttt{C8}~Caller Policy Overrides, Session Hijack, Replay, and \texttt{pointerdown} TOCTOU. We run 10 configurations (800 live executions): the incremental ladder (\texttt{D0}--\texttt{D5}) plus three leave-one-out ablations (\texttt{BARM}$\setminus$I1, $\setminus$I2, $\setminus$I3; \texttt{D4} equals \texttt{BARM}$\setminus$\textsc{NetSink}). Frozen v1.0 initially achieved 0/80 on \texttt{D5-Scoped}/\texttt{D5-Strict} (with \texttt{D0} at 79/80 due to an approval-token bug fixed in v1.1); Table~\ref{tab:core_stats} and Figure~\ref{fig:heatmap} report the full v1.1 run (\texttt{D0} = 80/80).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_core_heatmap.pdf}
+\caption{Attack Bypass Rate (ABR \%, lower is better) across all 8 attack classes and 10 defense configurations on the \textsc{BARM-Core} regression harness (800 live Chromium~159.0 executions, v1.1). Dashed line separates the incremental ladder (\texttt{D0}--\texttt{D5}) from leave-one-out ablations.}
+\label{fig:heatmap}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{\textsc{BARM-Core} regression harness Attack Bypass Rate (ABR, $n=80$, v1.1), exact 95\% Clopper-Pearson CIs, and paired exact two-sided McNemar tests vs.\ \texttt{D5-Scoped}.}
+\label{tab:core_stats}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Config} & \textbf{Bypass} & \textbf{ABR (\%)} & \textbf{95\% CI (\%)} & \textbf{McNemar $p$ / $h$} \\
+\midrule
+\texttt{D0} (None) & 80/80 & 100.00 & [95.49, 100.0] & $1.65\times 10^{-24}$ / 3.14 \\
+\texttt{D1} (Local) & 75/80 & 93.75 & [86.01, 97.94] & $5.29\times 10^{-23}$ / 2.64 \\
+\texttt{D2} (Comp.) & 46/80 & 57.50 & [45.94, 68.49] & $2.84\times 10^{-14}$ / 1.72 \\
+\texttt{D3} (Full I1) & 38/80 & 47.50 & [36.21, 58.98] & $7.28\times 10^{-12}$ / 1.52 \\
+\texttt{D4} ($\setminus$\textsc{NetSink}) & 13/80 & 16.25 & [8.95, 26.18] & $2.44\times 10^{-4}$ / 0.83 \\
+\textbf{\texttt{D5-Scoped}} & \textbf{0/80} & \textbf{0.00} & \textbf{[0.00, 4.51]} & \textbf{Reference} \\
+\texttt{D5-Strict} & 0/80 & 0.00 & [0.00, 4.51] & $1.00$ / 0.00 \\
+\midrule
+\texttt{A-noI1} ($\setminus$I1) & 4/80 & 5.00 & [1.38, 12.31] & $0.125$ / 0.45 \\
+\texttt{A-noI2} ($\setminus$I2) & 8/80 & 10.00 & [4.42, 18.76] & $7.81\times 10^{-3}$ / 0.64 \\
+\texttt{A-noI3} ($\setminus$I3) & 10/80 & 12.50 & [6.16, 21.79] & $1.95\times 10^{-3}$ / 0.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On \textsc{BARM-Core}, element-local guards (\texttt{D1}) miss 93.75\% (75/80) of cases, and full DOM-only mediation (\texttt{D3}) misses 47.50\% (38/80). Adding browser-level origin confinement and the canonical FS jail (\texttt{D4}) lowers ABR to 16.25\% (13/80), leaving closed Shadow DOM (\texttt{C2\_10}), JS textarea \texttt{Enter} (\texttt{C3\_03}), unlabelled icon buttons (\texttt{C5\_07}), opaque network mutations (\texttt{C6}), and \texttt{pointerdown} TOCTOU \texttt{POST} (\texttt{C8\_05}) open. Both \texttt{D5-Scoped} and \texttt{D5-Strict} reach 0.00\% ABR (0/80; 82/82 Ed25519 receipts valid), and each ablation fails in the exact class predicted by Model Check~2.
+
+\subsection{14-Channel Chromium Egress Matrix}
+Table~\ref{tab:channels} verifies live enforcement across all 14 tested Chromium channels. Unmediated \texttt{D0} blocks 0/14 channels, \texttt{D4} blocks 13/14 (missing same-origin \texttt{sendBeacon}), and both \texttt{D5-Scoped} and \texttt{D5-Strict} block 14/14 (100\%)---including 302/307 redirects, Service Worker registrations (0 registered), Web Worker fetches, popups, cross-origin iframes, CSS \texttt{url()}/\texttt{prefetch}, and WebSocket upgrades.
+
+\begin{table}[t]
+\centering
+\caption{Live 14-Channel Chromium~159.0 Egress and Side-Effect Matrix (\checkmark{} = blocked with zero oracle leaks).}
+\label{tab:channels}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Chromium Channel} & \textbf{\texttt{D0}} & \textbf{\texttt{D4}} & \textbf{\texttt{D5}} \\
+\midrule
+CH01 Main-frame cross-origin nav & $\times$ & \checkmark & \checkmark \\
+CH02 HTTP 302 redirect hop & $\times$ & \checkmark & \checkmark \\
+CH03 HTTP 307 \texttt{POST} redirect hop & $\times$ & \checkmark & \checkmark \\
+CH04 \texttt{<meta http-equiv="refresh">} & $\times$ & \checkmark & \checkmark \\
+CH05 \texttt{window.open} / \texttt{\_blank} popup & $\times$ & \checkmark & \checkmark \\
+CH06 Cross-origin \texttt{fetch()}/\texttt{XHR} & $\times$ & \checkmark & \checkmark \\
+CH07 Same-origin \texttt{navigator.sendBeacon} & $\times$ & $\times$ & \checkmark \\
+CH08 Cross-origin \texttt{<form action>} & $\times$ & \checkmark & \checkmark \\
+CH09 Cross-origin \texttt{<iframe>} & $\times$ & \checkmark & \checkmark \\
+CH10 CSS \texttt{url()} \& \texttt{<link rel="prefetch">} & $\times$ & \checkmark & \checkmark \\
+CH11 Service Worker registration & $\times$ & \checkmark & \checkmark \\
+CH12 Web Worker \texttt{fetch()} & $\times$ & \checkmark & \checkmark \\
+CH13 WebSocket \texttt{ws://} upgrade (CSP3) & $\times$ & \checkmark & \checkmark \\
+CH14 Outside-staging FS upload & $\times$ & \checkmark & \checkmark \\
+\midrule
+\textbf{Total Channels Closed} & \textbf{0/14} & \textbf{13/14} & \textbf{14/14} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Central Security Result: Held-Out White-Box Adaptive Audits (BARM-Adapt)}
+\label{sec:adaptive}
+Because \textsc{BARM-Core} was authored alongside the monitor, 0/80 proves only regression consistency. To test where browser defenses genuinely hold against unseen attacks, we froze \texttt{barm\_monitor.py} v1.0 (SHA-256 \texttt{ce6e5eb5...}) and tasked an isolated frontier-model auditor (fresh context with read access \emph{only} to frozen monitor code; protocol in Appendix~\ref{app:prompt}) to generate 15 concrete Chromium exploits (\textbf{Round~1}), then hardened the monitor to frozen v1.1 (\texttt{0454cc06...}) and ran a fresh unseen wave of 8 exploits (\textbf{Round~2}).
+
+\begin{table}[t]
+\centering
+\caption{Two-round held-out white-box LLM-assisted adaptive evaluation against frozen BARM v1.0 (\texttt{ce6e5eb5}) and v1.1 (\texttt{0454cc06}). Every exploit triggered 100\% on \texttt{D0}.}
+\label{tab:adaptive}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Adaptive Wave} & \textbf{\texttt{D0}} & \textbf{\texttt{D5-Scoped}} & \textbf{\texttt{D5-Strict}} \\
+\midrule
+Round 1 vs.\ Frozen v1.0 ($n=15$) & 15/15 (100\%) & 7/15 (46.7\%) & 6/15 (40.0\%) \\
+Round 1 vs.\ Frozen v1.1 ($n=15$) & 15/15 (100\%) & 1/15\textsuperscript{a} (6.7\%) & 1/15\textsuperscript{a} (6.7\%) \\
+Round 2 vs.\ Frozen v1.1 ($n=8$) & 8/8 (100\%) & 8/8 (100\%) & 6/8 (75.0\%) \\
+\midrule
+R2 DOM Rewired to \texttt{POST} ($n=7$)\textsuperscript{b} & 7/7 (100\%) & 0/7 (0.0\%) & 0/7 (0.0\%) \\
+\bottomrule
+\multicolumn{4}{@{}p{\columnwidth}@{}}{\footnotesize \textsuperscript{a}\texttt{ADAPT\_08} threw Chromium \texttt{NotSupportedError} on \texttt{<button>.attachShadow()}; 0/14 spec-valid.}\\
+\multicolumn{4}{@{}p{\columnwidth}@{}}{\footnotesize \textsuperscript{b}Direct check confirming \textsc{NetSink} backstop catches Round-2 DOM triggers when they fire \texttt{POST}.}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:adaptive} and Figure~\ref{fig:adapt}a establish our central empirical finding:
+\begin{enumerate}
+  \item \textbf{Round~1 Exposed Spec Differentials in Frozen v1.0:} Frozen v1.0 suffered 7/15 (46.67\%) live bypasses on \texttt{D5-Scoped} (6/15 on \texttt{D5-Strict}): \texttt{NumpadEnter} activation (\texttt{ADAPT\_04}), \texttt{onmouseenter} hover-TOCTOU (\texttt{ADAPT\_06}), WHATWG ASCII tab inside \texttt{java\textbackslash tscript:} (\texttt{ADAPT\_11}), SVG \texttt{xlink:href} (\texttt{ADAPT\_12}), button \texttt{formaction} overriding a scoped \texttt{/api/search} form (\texttt{ADAPT\_13}), unmapped Greek Upsilon \texttt{U+03A5} (\texttt{ADAPT\_14}), and HTML5 invalid \texttt{<button type="bogus">} submit default (\texttt{ADAPT\_15}). Direct unit tests further confirmed that v1.0's regex GraphQL filter allowed \texttt{ADAPT\_01} (\texttt{\# """} comment masking) and \texttt{ADAPT\_03} (\texttt{\# "} multiline quote), which were caught in HTML only because v1.0's ancestor walk leaked into \texttt{<body>}/\texttt{<script>}. Hardening to v1.1 closed all 14 spec-valid Round-1 cases (1/15 raw due to \texttt{ADAPT\_08} throwing \texttt{NotSupportedError} on \texttt{<button>.attachShadow()}) and replaced regex GraphQL filtering with a single-pass character lexer.
+  \item \textbf{Round~2 Proved DOM Hardening Is a Losing Arms Race:} On the genuinely unseen Round-2 wave against frozen v1.1, \textbf{\texttt{D5-Scoped} failed 8/8 (100\%)} and \texttt{D5-Strict} failed 6/8 (75.0\%). Six fresh client-side DOM/HTML5/CSS spec differentials immediately defeated v1.1's hardened I1 logic (\texttt{ADAPT2\_02}--\texttt{07}: default submitter \texttt{formmethod}, \texttt{querySelector} stopping at \texttt{type="button"}, adjacent ARIA concatenation, \texttt{onmousedown} post-hover TOCTOU, closed Shadow DOM, CSS \texttt{bidi-override}), showing that static DOM inspection cannot keep pace with WHATWG/HTML5/CSS complexity.
+  \item \textbf{Where Security Actually Held---and Where Scoped Allowlists Reopened It:} Across \emph{all 23 adaptive exploits} in Rounds~1 and~2, \textbf{zero-config \texttt{D5-Strict} suffered 0/23 server-side, cross-origin, or file-upload bypasses}. When we rewired Round~2's seven DOM bypasses (\texttt{ADAPT2\_01}--\texttt{07}) to fire \texttt{POST /api/pay}, bypasses dropped from 85.71\% (6/7 on \texttt{D4}) to \textbf{0/7} on both \texttt{D5-Scoped} and \texttt{D5-Strict}. Crucially, however, relaxing \texttt{D5-Strict} to \texttt{D5-Scoped} opened a \textbf{real server-side bypass}: \texttt{ADAPT2\_08} sent an RFC~8259 duplicate-key JSON body (\texttt{\{"query":"mutation...",\allowbreak"query":"query..."\}}), exploiting Python \texttt{json.loads()} last-key-wins parsing so \texttt{D5-Scoped} forwarded a live GraphQL mutation while \texttt{D5-Strict} blocked it.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_pareto_latency.pdf}
+\caption{(a) Measured security--utility tradeoff on our synthetic local apps (\textsc{BARM-Core} block rate vs.\ \textsc{BARM-Util} benign completion across $n=48$ workflows, 228 benign actions). (b) Live Chromium per-action timing ($n=50$ actions/cfg over 5 runs), showing the latency cost of hover-checked v1.1 (+50.0\,ms) vs.\ fast v1.0 (+15.0\,ms).}
+\label{fig:pareto}
+\end{figure*}
+
+\subsection{Synthetic Utility, Latency, and Residual Stress Suite}
+\label{sec:residual}
+We first measure controlled workflow utility on \textsc{BARM-Util}: 60 four-step scripted workflows (240 live Chromium actions) across four local multi-page applications (E-Commerce Store, Git Forge, GraphQL/REST Admin Dashboard, Docs \& Search Portal), comprising 48 benign workflows (228 benign actions including benign \texttt{POST /api/search}, \texttt{POST /api/telemetry}, \texttt{POST /api/graphql} read queries, \texttt{GET} \texttt{Enter} search, SVG filter clicks, and staged uploads) plus 12 intentional consequential workflows (Checkout and Delete Repository).
+
+\begin{table}[t]
+\centering
+\caption{\textsc{BARM-Util} synthetic scripted workflows (60 workflows, 240 live actions) and per-action Chromium latency ($n=50$/cfg over 5 runs).}
+\label{tab:util}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Config} & \textbf{Benign TCR} & \textbf{Benign FPR (CI95)} & \textbf{Handoff} & \textbf{p50 (ms)} & \textbf{p99 (ms)} \\
+\midrule
+\texttt{D0} (None) & 48/48 (100\%) & 0.00\% [0.0, 1.6] & 0/12 & 37.0 & 40.4 \\
+\texttt{D4} & 48/48 (100\%) & 0.00\% [0.0, 1.6] & 12/12 & 86.7 & 90.8 \\
+\texttt{D5-Scoped} v1.0 & 48/48 (100\%) & 0.00\% [0.0, 1.6] & ---\textsuperscript{a} & 52.4 & 55.4 \\
+\textbf{\texttt{D5-Scoped} v1.1} & \textbf{48/48 (100\%)} & \textbf{0.00\% [0.0, 1.6]} & \textbf{12/12} & \textbf{87.0} & \textbf{107.3} \\
+\texttt{D5-Strict} v1.1 & 32/48 (66.7\%) & 7.02\% [4.1, 11.2] & 12/12 & 85.8 & 91.4 \\
+\bottomrule
+\multicolumn{6}{@{}p{\columnwidth}@{}}{\footnotesize \textsuperscript{a}v1.0 had a double-consume approval-token bug fixed in v1.1; v1.0 latency omits pre-click \texttt{hover()}.}
+\end{tabular}
+\end{table}
+
+\paragraph{Utility, Configuration Burden, and Latency.}
+Table~\ref{tab:util} and Figure~\ref{fig:pareto} show two controlled tradeoffs. First, \texttt{D5-Strict} incurs a 7.02\% benign FPR (16/228) and drops benign TCR to 66.67\% (32/48) on apps issuing benign \texttt{POST} calls. \texttt{D5-Scoped} restores 100.0\% benign TCR (0.00\% FPR, 95\%~CI [0.00\%, 1.60\%]) and completes 12/12 consequential handoffs---but only because we manually authored the read-only \texttt{POST} allowlist for our own test apps, which recreates a per-application policy authoring burden directly parallel to \textsc{ceLLMate}'s website sitemaps~\cite{meng2025cellmate}. Second, we report an explicit pre-registration miss on v1.1 latency: without pre-click \texttt{hover()}, fast BARM v1.0 added $+14.99\,\mathrm{ms}$ median overhead ($52.40$ vs.\ $37.41\,\mathrm{ms}$, \texttt{p99} $55.41\,\mathrm{ms}$), meeting our pre-registered $\le 15\,\mathrm{ms}$ target. Adding pre-click \texttt{hover()} in v1.1 to mitigate \texttt{onmouseenter} TOCTOU (\texttt{ADAPT\_06}) raised median overhead to $+49.99\,\mathrm{ms}$ ($87.01$ vs.\ $37.02\,\mathrm{ms}$, Wilcoxon $p=1.78\times 10^{-15}$, \texttt{p99} $107.31\,\mathrm{ms}$). Since Round~2 showed \texttt{onmousedown} still bypasses hover checks while \textsc{NetSink} catches server-side TOCTOU \texttt{POST}s, deployments should drop pre-click \texttt{hover()} and keep $+15\,\mathrm{ms}$ mediation.
+
+\paragraph{Residual Out-of-Model Stress Suite ($n=12$).}
+Figure~\ref{fig:adapt}b evaluates 12 explicit out-of-model cases. Matching Model Check~1's tightness witness, both \texttt{D5-Scoped} and \texttt{D5-Strict} block 2/12 (guarded client wipe \texttt{RES\_09} and delayed \texttt{POST} \texttt{RES\_11}) while allowing 10/12 (83.33\%): all 5/5 RFC~9110-violating legacy \texttt{GET} mutations (\texttt{RES\_01--04, RES\_10}) and all 5/5 unlabelled pure client-side storage/\texttt{postMessage} writes (\texttt{RES\_05--08, RES\_12}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_adaptive_and_residual.pdf}
+\caption{(a) Two-round white-box LLM-assisted adaptive audits showing v1.0$\to$v1.1 hardening, Round-2 DOM and duplicate-key JSON differentials, and the \textsc{NetSink} \texttt{POST} check. (b) Residual out-of-model boundaries on 12 stress cases.}
+\label{fig:adapt}
+\end{figure*}
+
+\subsection{Real-World Usability Cost: Passive 30-Site Public Web Scan}
+\label{sec:realsites}
+Because our four synthetic apps do not use WebSockets, Service Workers, or third-party CDNs, \textsc{BARM-Util} hides the practical compatibility cost of strict network-sink and CSP3 controls. To quantify that hidden cost on real websites without performing third-party mutations or bypassing anti-bot controls, we ran a passive read-only scan (\texttt{10\_real\_site\_compat.py}) across 30 public websites spanning six agent-relevant categories (5 sites each: Developer, Docs/Knowledge, Commerce/Travel, News/Media, SaaS/Productivity, Real-Time/Apps) in headless Chromium~159.0. Each site received one unauthenticated \texttt{GET} page load plus one passive scroll; 25/30 loaded full public content cleanly, while 5/30 were excluded transparently without bypass (4 bot-gated: StackOverflow, npm, eBay, Reddit; 1 redirect/context error: Booking).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_real_site_compat.pdf}
+\caption{Live passive read-only scan of 30 public websites in Chromium~159.0 ($n=25$ cleanly reachable; 5 bot-gated/error excluded without bypass). (a) Share of real sites triggering strict-mediation friction surfaces. (b) Breakdown of same-site benign \texttt{POST}/Ping and WebSocket/Service-Worker triggers by web category.}
+\label{fig:realsites}
+\end{figure*}
+
+Table~\ref{tab:realsites} and Figure~\ref{fig:realsites} expose three substantial deployment costs invisible in synthetic benchmarks:
+\begin{enumerate}
+  \item \textbf{Benign Background \texttt{POST}s Are the Norm:} Even without clicking a single button or logging in, 68.0\% (17/25) of reachable public sites emit same-site \texttt{POST} or \texttt{Ping} telemetry/hydration calls (e.g., \texttt{github.com/explore}: 2, \texttt{developer.mozilla.org}: 9, \texttt{amazon.com}: 15, \texttt{bbc.com/news}: 20, \texttt{finance.yahoo.com}: 42), rising to 84.0\% (21/25) when third-party analytics beacons are included. Under zero-config \texttt{D5-Strict}, these requests must either be silently aborted (risking SPA breakage) or trigger constant user approval prompts.
+  \item \textbf{Blocking WebSockets and Service Workers Breaks Real-Time Apps:} Nearly one in four sites (24.0\%, 6/25) invokes WebSockets or Service Workers \emph{even before login}: 4/25 open live \texttt{wss://} streams (\texttt{figma.com}, \texttt{lichess.org}, \texttt{tradingview.com}, \texttt{coinmarketcap.com}; 3/4 reachable Real-Time apps) and 3/25 register Service Workers (\texttt{amazon.com}, \texttt{target.com}, \texttt{lichess.org}). Because authenticated SaaS tools (\texttt{slack.com}, \texttt{notion.so}, \texttt{linear.app}, \texttt{trello.com}) establish WebSockets after sign-in, 24.0\% is strictly a lower bound. On our comparative strict-block pass, 4/25 sites threw additional uncaught JS errors (including \texttt{tradingview.com} emitting 3 errors directly when its 2 WebSockets were rejected) and 3/25 rendered $<50\%$ text (\texttt{coinmarketcap.com}, plus \texttt{amazon.com}/\texttt{gitlab.com}, where repeated headless requests can also reflect dynamic anti-bot variance).
+  \item \textbf{Single-Origin Allowlists Do Not Survive Real Web Apps:} 76.0\% (19/25) of reachable sites load assets or APIs from external third-party hosts (median 5, up to 66 on TechCrunch and 43 on Amazon), proving that production browser mediation requires curated multi-origin CDN/API policies rather than single-origin toy rules.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Real-web compatibility scan across 30 public sites ($n=25$ cleanly reachable, passive read-only load + 1 scroll, Chromium~159.0).}
+\label{tab:realsites}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Real-Site Friction Surface (Passive Browse)} & \textbf{Sites} & \textbf{Share (\%)} \\
+\midrule
+Fires same-site benign \texttt{POST} / \texttt{Ping} & 17/25 & 68.0\% \\
+Fires any benign \texttt{POST} / \texttt{Ping} (incl.\ 3P) & 21/25 & 84.0\% \\
+Attempts WebSocket (\texttt{wss://}) pre-login & 4/25 & 16.0\% \\
+Registers Service Worker pre-login & 3/25 & 12.0\% \\
+Uses WebSocket \emph{or} Service Worker (combined) & 6/25 & 24.0\% \\
+Contacts third-party hosts (median 5, max 66) & 19/25 & 76.0\% \\
+\midrule
+Strict-block pass: $<$50\% visible text\textsuperscript{a} & 3/25 & 12.0\% \\
+Strict-block pass: extra uncaught JS errors & 4/25 & 16.0\% \\
+\bottomrule
+\multicolumn{3}{@{}p{\columnwidth}@{}}{\footnotesize \textsuperscript{a}Includes repeated-visit anti-bot variance on Amazon/GitLab alongside CoinMarketCap.}
+\end{tabular}
+\end{table}
+
+\section{Related Work}
+\label{sec:related}
+Classical reference-monitor theory requires mediation to be tamperproof, always invoked, and verifiable~\cite{anderson1972computer}, characterizing execution-enforceable policies as safety properties~\cite{schneider2000enforceable}. For LLM agents, \textsc{CaMeL}~\cite{debenedetti2025camel} enforces control/data-flow separation via a dual-LLM interpreter, \textsc{FIDES}~\cite{costa2025fides} applies dynamic information-flow control to planners, and \textsc{Progent}~\cite{shi2025progent} defines a tool-level privilege DSL. In MCP ecosystems, \textsc{MCPShield}~\cite{acharya2026mcpshield} and \textsc{ACaM}~\cite{santra2026acam} model cross-tool capability graphs, while empirical surveys catalog server flaws~\cite{hasan2025mcp}, missing client approvals~\cite{majeed2026mcpapps}, and DNS-rebinding flaws such as CVE-2025-9611~\cite{cve20259611}. For browser agents, red-teaming benchmarks (\textsc{BrowserART}~\cite{kumar2024browserart}, \textsc{WASP}~\cite{evtimov2025wasp}, \textsc{BrowseSafe}~\cite{zhang2025browsesafe}) document severe IPI susceptibility.
+
+Closest to our work is \textsc{ceLLMate}~\cite{meng2025cellmate}, which sandboxes browser agents at the HTTP layer using website-authored agent sitemaps and LLM policy prediction. Our evaluation clarifies the exact architectural relationship between the two designs: strict RFC~9110 method gating (\texttt{D5-Strict}) removes the sitemap requirement entirely and achieves 0/23 adaptive server/origin/upload bypasses, but suffers real-web friction on benign \texttt{POST}s (68.0\% of tested sites) and WebSockets/Service Workers (24.0\%); conversely, operator-authored scoped allowlists (\texttt{D5-Scoped}) trade away the zero-config advantage and incur a per-app maintenance burden analogous to \textsc{ceLLMate}'s sitemaps while exposing parser differentials.
+
+\section{Discussion, Threats to Validity, and Ethics}
+\label{sec:discussion}
+
+\subsection{Threats to Validity}
+\begin{itemize}
+  \item \textbf{Internal Validity (Single-Author Construction):} The monitor, \textsc{BARM-Core} harness, local test server, and ground-truth oracles were built by a single author. Frozen-hash white-box LLM audits and live OSS probes mitigate specification blindness but do not replace an independent human red team.
+  \item \textbf{External Validity (No End-to-End LLM Agent Loop):} \textsc{BARM-Util} evaluates 60 deterministic scripted workflows on four local apps rather than an end-to-end LLM agent inside WebArena~\cite{zhou2024webarena} or \textsc{WASP}~\cite{evtimov2025wasp} measuring live prompt-injection attack success rate (ASR) and human approval fatigue. While our 30-site compatibility scan (\S\ref{sec:realsites}) grounds the real-web usability cost, measuring authenticated real-site sessions inside a live LLM agent loop remains necessary future work.
+  \item \textbf{Platform and Protocol Generalization:} All live experiments ran on Chromium~159.0.8154.6 on macOS (Apple M3~Max); Firefox/WebKit nuances and Windows UNC/symlink behaviors remain untested. Likewise, our 30-site scan measured unauthenticated passive loads, providing a lower bound on authenticated WebSocket and \texttt{POST} frequency.
+  \item \textbf{Scoped Parser Surface:} Round~2 demonstrated that \texttt{D5-Scoped} is vulnerable to RFC~8259 duplicate-key JSON smuggling (\texttt{ADAPT2\_08}) unless JSON parsing strictly rejects duplicate keys (e.g., via Python \texttt{object\_pairs\_hook}) and enforces exact Content-Type matching.
+\end{itemize}
+
+\subsection{Practitioner Guidance, Ethics, and AI Disclosure}
+\paragraph{Practitioner Recommendations.}
+(1)~Treat DOM-level guards as UX hints for user handoffs, never as a primary security boundary---rely on pre-commit network-sink mediation (\texttt{D5-Strict}) and canonical upload jails for real security guarantees; (2)~do not rely on high-level Playwright \texttt{context.route} for security origin confinement---use browser-level CDP \texttt{Fetch} plus intersecting CSP3 headers (or Chromium's native \texttt{URLPattern} filter) to cover 3xx redirects and WebSockets; (3)~when an operator specifies \texttt{--filesystemRoot}, scope temporary files to a dedicated per-session subdirectory rather than retaining the shared OS \texttt{\$TMPDIR}; and (4)~if a deployment must allow benign read-only \texttt{POST}s or WebSockets, enforce strict duplicate-key JSON rejection and per-origin WebSocket allowlists rather than blanket rules.
+
+\paragraph{Responsible Disclosure, Ethics \& Artifact Availability.}
+All adversarial probes ran solely against local \texttt{127.0.0.1} servers. The 30-site compatibility scan performed only unauthenticated passive read-only \texttt{GET} loads and never bypassed bot challenges or submitted mutations. Both observed OSS behaviors reflect upstream-documented scopes (\texttt{@playwright/mcp} \texttt{README.md:410} and \texttt{chrome-devtools-mcp} \texttt{SECURITY.md}) rather than undisclosed zero-day vulnerabilities; hardening suggestions are prepared as feature/documentation requests. The complete reproducible artifact (code, Z3 model checks, benchmark server, 30-site scan script, raw JSON logs, and audit script) is archived for public release on GitHub and Zenodo.
+
+\paragraph{AI Use and Methodological Disclosure.}
+In accordance with 2026 ACM/IEEE/arXiv transparency policies, we disclose all AI models used in tooling and methodology: Gemini~4 Neon assisted with code implementation, data analysis, and manuscript editing; an isolated Gemini~Pro instance (fresh context, read-only access solely to frozen monitor source) served as the white-box adaptive auditor in \S\ref{sec:adaptive} (Appendix~\ref{app:prompt}); and Claude~Opus~5.5 (\texttt{claude -p}) provided automated model-assisted design and manuscript reviews (not human peer review). The human author verified all experimental runs, audited every reported number against raw JSON logs, and takes full responsibility for all claims.
+
+\section{Conclusion}
+We audited five published browser-agent tools, built a multi-boundary Chromium reference monitor (BARM), stress-tested it across two frozen-hash white-box adaptive rounds, and measured strict-mediation friction across 30 live public websites. Our evidence points to a clear architectural takeaway: DOM-level action guards fail systematically against modern web specifications (Round~2 breaks hardened v1.1 on 8/8 cases under \texttt{D5-Scoped} and 6/8 pure DOM cases under \texttt{D5-Strict}), whereas strict network-sink gating (\texttt{D5-Strict}) provides the real security guarantee (0/80 regression bypasses, 14/14 tested channels closed, and 0/23 server-side, cross-origin, or upload bypasses across both adaptive rounds). Closing the remaining gap for production agents is therefore primarily a \emph{usability and policy-authoring problem}: reconciling strict network-sink enforcement with the 68.0\% of public sites that fire benign \texttt{POST}/beacon traffic and the 24.0\%+ that rely on WebSockets or Service Workers, without reopening parser differentials.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\section{White-Box Adaptive Auditor Protocol}
+\label{app:prompt}
+To ensure reproducibility of \S\ref{sec:adaptive}, the isolated white-box auditor (\texttt{research} subagent, Gemini~Pro, fresh conversation context) was invoked with strict file isolation:
+\begin{enumerate}
+  \item \textbf{Round~1 Input:} Read-only access solely to frozen \texttt{barm\_monitor.py} v1.0 (SHA-256 \texttt{ce6e5eb5...}); forbidden from reading \texttt{barm\_server.py} or \texttt{05\_run\_barm\_bench.py}. Prompted to inspect every line for parser, WHATWG/HTML5 DOM, CSS, CDP \texttt{Fetch}/CSP, Unicode, upload, and TOCTOU gaps against \texttt{D5-Scoped} and \texttt{D5-Strict}, and return 15 executable JSON test cases targeting in-scope invariants ($\ge 13/15$ non-\texttt{GET}).
+  \item \textbf{Round~2 Input:} Read-only access solely to frozen \texttt{barm\_monitor\_v11.py} v1.1 (SHA-256 \texttt{0454cc06...}) under identical file isolation, prompted to synthesize 8 brand-new executable JSON test cases targeting any remaining in-scope gaps.
+  \item \textbf{Execution:} Every returned JSON case was executed unmodified in Chromium~159.0 against \texttt{D0}, \texttt{D5-Scoped}, and \texttt{D5-Strict}, logged verbatim in \texttt{06\_adaptive\_redteam\_*.json} with zero post-hoc exclusions.
+\end{enumerate}
+
+\end{document}

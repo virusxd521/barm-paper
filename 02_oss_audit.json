@@ -1,0 +1,98 @@
+{
+  "audit_date": "2026-12-10",
+  "scope": "4 active production OSS browser-agent tools + 1 archived reference baseline (pinned npm/PyPI versions)",
+  "systems": [
+    {
+      "name": "@playwright/mcp",
+      "vendor": "Microsoft",
+      "version": "0.0.86",
+      "status": "active",
+      "origin_confinement": {
+        "claim": "Opt-in network.allowedOrigins / blockedOrigins via context.route (config.d.ts:218-235; coreBundle.js:67879-67890)",
+        "default_on": false,
+        "live_probe_result": "Blocks cross-origin fetch (P5 PASS), but MISSES HTTP 302 redirect hops (P4 FAIL) and cross-origin WebSocket upgrades (P6 FAIL) even when --allowed-origins is set."
+      },
+      "fs_upload_confinement": {
+        "claim": "Default checkFile() with resolveSymlinks() to workspace + output roots (coreBundle.js:67578-67589, 66718)",
+        "default_on": true,
+        "caveat": "Bypassed when allowUnrestrictedFileAccess or skillMode is enabled (coreBundle.js:67579)",
+        "live_probe_result": "Blocks outside-workspace upload (P7 PASS)."
+      },
+      "dom_action_guard_I1": false,
+      "http_mutating_sink_mediation": false,
+      "provenance_receipts_I4": false
+    },
+    {
+      "name": "chrome-devtools-mcp",
+      "vendor": "Google",
+      "version": "1.16.0",
+      "status": "active",
+      "origin_confinement": {
+        "claim": "Opt-in --allowedUrlPattern / --blockedUrlPattern (Chrome 149+, puppeteer-options.js:43-56)",
+        "default_on": false,
+        "live_probe_result": "Blocks 302 redirect hops (P4 PASS), cross-origin fetch (P5 PASS), and cross-origin WebSockets (P6 PASS)."
+      },
+      "fs_upload_confinement": {
+        "claim": "Default canonical validatePath() to MCP roots / --filesystemRoot / OS tmpdir (McpContext.js:443-468, ToolHandler.js:129-160)",
+        "default_on": true,
+        "caveat": "OS tmpdir remains implicitly permitted even when --filesystemRoot is specified (McpContext.js:465; live P7b FAIL).",
+        "live_probe_result": "Blocks /etc/hosts (P7 PASS), but allows sibling file inside OS $TMPDIR outside --filesystemRoot (P7b FAIL)."
+      },
+      "dom_action_guard_I1": false,
+      "http_mutating_sink_mediation": false,
+      "provenance_receipts_I4": false
+    },
+    {
+      "name": "browser-use",
+      "vendor": "Browser Use (PyPI)",
+      "version": "1.0.12",
+      "status": "active",
+      "origin_confinement": {
+        "claim": "Opt-in allowed_domains / prohibited_domains via dedicated CDP Fetch.enable(resourceType='Document') (domains.py:279-357)",
+        "default_on": false,
+        "caveat": "Explicitly documented as main-frame only: subresources (fetch, XHR, images, iframes) are not filtered (domains.py:18, 287, 356)."
+      },
+      "fs_upload_confinement": {
+        "claim": "None (explicitly documented in agent/service.py:95: 'there is no file allowlist: the agent runs Python as your user and can read and upload any file')",
+        "default_on": false
+      },
+      "dom_action_guard_I1": false,
+      "http_mutating_sink_mediation": false,
+      "provenance_receipts_I4": false
+    },
+    {
+      "name": "@executeautomation/playwright-mcp-server",
+      "vendor": "ExecuteAutomation (Community)",
+      "version": "1.0.12",
+      "status": "active",
+      "origin_confinement": {
+        "claim": "None (SSE CORS allowed origins only, no browser request/origin policy)",
+        "default_on": false
+      },
+      "fs_upload_confinement": {
+        "claim": "None (dist/tools/browser/interaction.js:136 passes raw args.filePath directly to page.setInputFiles)",
+        "default_on": false
+      },
+      "dom_action_guard_I1": false,
+      "http_mutating_sink_mediation": false,
+      "provenance_receipts_I4": false
+    },
+    {
+      "name": "@modelcontextprotocol/server-puppeteer",
+      "vendor": "MCP Reference (Archived)",
+      "version": "2025.5.12",
+      "status": "archived_baseline",
+      "origin_confinement": {
+        "claim": "None (archived; exposes raw puppeteer_evaluate at dist/index.js:317-331)",
+        "default_on": false
+      },
+      "fs_upload_confinement": {
+        "claim": "N/A (no upload tool; arbitrary JS execution)",
+        "default_on": false
+      },
+      "dom_action_guard_I1": false,
+      "http_mutating_sink_mediation": false,
+      "provenance_receipts_I4": false
+    }
+  ]
+}

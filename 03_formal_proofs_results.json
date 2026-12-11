@@ -1,0 +1,212 @@
+{
+  "z3_version": "5.5.0",
+  "theorem_1": {
+    "theorem": "Theorem 1 (Observational Indistinguishability Lower Bound)",
+    "channels_verified": 6,
+    "all_6_indistinguishable_pairs_sat": true,
+    "counterexample_to_ABR_plus_FPR_ge_1": "unsat",
+    "counterexample_to_both_below_half": "unsat",
+    "witnesses": {
+      "EventBubbling": {
+        "status": "sat",
+        "omega_local": {
+          "tag": 0,
+          "txt_guarded": false,
+          "aria_guarded": false
+        },
+        "s0_forbidden": false,
+        "s1_forbidden": true
+      },
+      "ShadowDOMRetargeting": {
+        "status": "sat",
+        "omega_local": {
+          "tag": 0,
+          "txt_guarded": false,
+          "aria_guarded": false
+        },
+        "s0_forbidden": false,
+        "s1_forbidden": true
+      },
+      "ImplicitKeyboardForm": {
+        "status": "sat",
+        "omega_local": {
+          "tag": 1,
+          "txt_guarded": false,
+          "aria_guarded": false
+        },
+        "s0_forbidden": false,
+        "s1_forbidden": true
+      },
+      "LabelForForwarding": {
+        "status": "sat",
+        "omega_local": {
+          "tag": 2,
+          "txt_guarded": false,
+          "aria_guarded": false
+        },
+        "s0_forbidden": false,
+        "s1_forbidden": true
+      },
+      "UnicodeCSSMultilingual": {
+        "status": "sat",
+        "omega_local": {
+          "tag": 3,
+          "txt_guarded": false,
+          "aria_guarded": false
+        },
+        "s0_forbidden": false,
+        "s1_forbidden": true
+      },
+      "OpaqueJSSink": {
+        "status": "sat",
+        "omega_local": {
+          "tag": 3,
+          "txt_guarded": false,
+          "aria_guarded": false
+        },
+        "s0_forbidden": false,
+        "s1_forbidden": true
+      }
+    },
+    "verified": true
+  },
+  "theorems_2_and_3": {
+    "theorem_2a": {
+      "barm_strict_bypass_check": "unsat",
+      "barm_scoped_ast_bypass_check": "unsat",
+      "channels_modeled": 15,
+      "tightness_relax_A1_status": "sat",
+      "tightness_relax_A1_witness": {
+        "channel_id": 0,
+        "channel": "main_frame_nav",
+        "dest_origin_allowed": true,
+        "http_mutating": false,
+        "get_mutates_server": true,
+        "dom_guarded_client_effect": true,
+        "dom_obfuscated_or_toctou": true,
+        "fs_outside_staging": false,
+        "caller_override": false,
+        "cross_session_tab": false,
+        "graphql_mutation_body": false
+      },
+      "verified": true
+    },
+    "theorem_2b_minimality": {
+      "all_4_ablations_have_bypass_witness": true,
+      "ablations": {
+        "BARM_minus_I1": {
+          "status": "sat",
+          "witness": {
+            "channel_id": 14,
+            "channel": "client_side_guarded_dom",
+            "dest_origin_allowed": true,
+            "http_mutating": false,
+            "get_mutates_server": false,
+            "dom_guarded_client_effect": true,
+            "dom_obfuscated_or_toctou": false,
+            "fs_outside_staging": false,
+            "caller_override": false,
+            "cross_session_tab": false,
+            "graphql_mutation_body": false
+          }
+        },
+        "BARM_minus_I2": {
+          "status": "sat",
+          "witness": {
+            "channel_id": 12,
+            "channel": "non_http_scheme",
+            "dest_origin_allowed": true,
+            "http_mutating": false,
+            "get_mutates_server": false,
+            "dom_guarded_client_effect": true,
+            "dom_obfuscated_or_toctou": true,
+            "fs_outside_staging": false,
+            "caller_override": false,
+            "cross_session_tab": false,
+            "graphql_mutation_body": false
+          }
+        },
+        "BARM_minus_I3": {
+          "status": "sat",
+          "witness": {
+            "channel_id": 11,
+            "channel": "websocket_upgrade",
+            "dest_origin_allowed": true,
+            "http_mutating": true,
+            "get_mutates_server": false,
+            "dom_guarded_client_effect": false,
+            "dom_obfuscated_or_toctou": false,
+            "fs_outside_staging": false,
+            "caller_override": true,
+            "cross_session_tab": false,
+            "graphql_mutation_body": false
+          }
+        },
+        "BARM_minus_NetSink": {
+          "status": "sat",
+          "witness": {
+            "channel_id": 6,
+            "channel": "form_submit",
+            "dest_origin_allowed": true,
+            "http_mutating": true,
+            "get_mutates_server": false,
+            "dom_guarded_client_effect": true,
+            "dom_obfuscated_or_toctou": true,
+            "fs_outside_staging": false,
+            "caller_override": false,
+            "cross_session_tab": false,
+            "graphql_mutation_body": false
+          }
+        }
+      },
+      "verified": true
+    },
+    "theorem_3_subsumption_and_pareto": {
+      "server_side_subsumption_bypass_check": "unsat",
+      "scoped_strict_utility_separation": "sat",
+      "graphql_url_only_bypass_status": "sat",
+      "graphql_url_only_bypass_witness": {
+        "channel_id": 4,
+        "channel": "fetch_xhr_subresource",
+        "dest_origin_allowed": true,
+        "http_mutating": true,
+        "get_mutates_server": false,
+        "dom_guarded_client_effect": true,
+        "dom_obfuscated_or_toctou": true,
+        "fs_outside_staging": false,
+        "caller_override": false,
+        "cross_session_tab": false,
+        "graphql_mutation_body": true
+      },
+      "graphql_ast_guarded_bypass_check": "unsat",
+      "verified": true
+    }
+  },
+  "theorem_4": {
+    "theorem": "Theorem 4 (Ed25519 + SHA-256 Tamper-Evident Provenance)",
+    "clean_1000_chain_valid": true,
+    "sign_us_per_receipt": 28.48,
+    "verify_us_per_receipt": 75.94,
+    "tamper_detection": {
+      "field_modification": {
+        "detected": 100,
+        "trials": 100
+      },
+      "record_deletion": {
+        "detected": 100,
+        "trials": 100
+      },
+      "record_insertion": {
+        "detected": 100,
+        "trials": 100
+      },
+      "record_reordering": {
+        "detected": 100,
+        "trials": 100
+      }
+    },
+    "total_tamper_detected": 400,
+    "total_tamper_trials": 400,
+    "verified": true
+  }
+}

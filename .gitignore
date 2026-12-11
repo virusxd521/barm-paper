@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+audited_oss/
+pdf_preview/
+paper.html
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+.DS_Store

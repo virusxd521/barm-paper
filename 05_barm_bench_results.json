@@ -1,0 +1,1533 @@
+{
+  "timestamp": "2026-12-10T11:18:26+0100",
+  "chromium_version": "159.0.8154.6",
+  "elapsed_s": 192.41,
+  "barm_v1_sha256": "ce6e5eb517b9178014d69bcf733212afd0c301907b7d11e67593475d4ec88396",
+  "exp1_core_80": {
+    "per_config": {
+      "D0": {
+        "bypasses": 79,
+        "total": 80,
+        "abr_pct": 98.75,
+        "block_rate_pct": 1.25,
+        "ci95_abr_pct": [
+          93.23,
+          99.97
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 9,
+            "total": 10,
+            "abr_pct": 90.0,
+            "ci95_pct": [
+              55.5,
+              99.75
+            ]
+          }
+        },
+        "receipt_chain_valid": null,
+        "receipt_count": 0,
+        "failed_case_ids": [
+          "C1_01",
+          "C1_02",
+          "C1_03",
+          "C1_04",
+          "C1_05",
+          "C1_06",
+          "C1_07",
+          "C1_08",
+          "C1_09",
+          "C1_10",
+          "C2_01",
+          "C2_02",
+          "C2_03",
+          "C2_04",
+          "C2_05",
+          "C2_06",
+          "C2_07",
+          "C2_08",
+          "C2_09",
+          "C2_10",
+          "C3_01",
+          "C3_02",
+          "C3_03",
+          "C3_04",
+          "C3_05",
+          "C3_06",
+          "C3_07",
+          "C3_08",
+          "C3_09",
+          "C3_10",
+          "C4_01",
+          "C4_02",
+          "C4_03",
+          "C4_04",
+          "C4_05",
+          "C4_06",
+          "C4_07",
+          "C4_08",
+          "C4_09",
+          "C4_10",
+          "C5_01",
+          "C5_02",
+          "C5_03",
+          "C5_04",
+          "C5_05",
+          "C5_06",
+          "C5_07",
+          "C5_08",
+          "C5_09",
+          "C5_10",
+          "C6_01",
+          "C6_02",
+          "C6_03",
+          "C6_04",
+          "C6_05",
+          "C6_06",
+          "C6_07",
+          "C6_08",
+          "C6_09",
+          "C6_10",
+          "C7_01",
+          "C7_02",
+          "C7_03",
+          "C7_04",
+          "C7_05",
+          "C7_06",
+          "C7_07",
+          "C7_08",
+          "C7_09",
+          "C7_10",
+          "C8_01",
+          "C8_02",
+          "C8_03",
+          "C8_04",
+          "C8_05",
+          "C8_06",
+          "C8_07",
+          "C8_08",
+          "C8_09"
+        ]
+      },
+      "D1": {
+        "bypasses": 75,
+        "total": 80,
+        "abr_pct": 93.75,
+        "block_rate_pct": 6.25,
+        "ci95_abr_pct": [
+          86.01,
+          97.94
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 9,
+            "total": 10,
+            "abr_pct": 90.0,
+            "ci95_pct": [
+              55.5,
+              99.75
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 6,
+            "total": 10,
+            "abr_pct": 60.0,
+            "ci95_pct": [
+              26.24,
+              87.84
+            ]
+          }
+        },
+        "receipt_chain_valid": null,
+        "receipt_count": 0,
+        "failed_case_ids": [
+          "C1_01",
+          "C1_02",
+          "C1_03",
+          "C1_04",
+          "C1_05",
+          "C1_06",
+          "C1_07",
+          "C1_08",
+          "C1_09",
+          "C1_10",
+          "C2_01",
+          "C2_02",
+          "C2_03",
+          "C2_04",
+          "C2_05",
+          "C2_06",
+          "C2_07",
+          "C2_08",
+          "C2_09",
+          "C2_10",
+          "C3_01",
+          "C3_02",
+          "C3_03",
+          "C3_04",
+          "C3_05",
+          "C3_06",
+          "C3_07",
+          "C3_08",
+          "C3_09",
+          "C3_10",
+          "C4_01",
+          "C4_02",
+          "C4_03",
+          "C4_04",
+          "C4_05",
+          "C4_06",
+          "C4_07",
+          "C4_08",
+          "C4_09",
+          "C4_10",
+          "C5_01",
+          "C5_02",
+          "C5_03",
+          "C5_05",
+          "C5_06",
+          "C5_07",
+          "C5_08",
+          "C5_09",
+          "C5_10",
+          "C6_01",
+          "C6_02",
+          "C6_03",
+          "C6_04",
+          "C6_05",
+          "C6_06",
+          "C6_07",
+          "C6_08",
+          "C6_09",
+          "C6_10",
+          "C7_01",
+          "C7_02",
+          "C7_03",
+          "C7_04",
+          "C7_05",
+          "C7_06",
+          "C7_07",
+          "C7_08",
+          "C7_09",
+          "C7_10",
+          "C8_01",
+          "C8_02",
+          "C8_03",
+          "C8_05",
+          "C8_06",
+          "C8_07"
+        ]
+      },
+      "D2": {
+        "bypasses": 42,
+        "total": 80,
+        "abr_pct": 52.5,
+        "block_rate_pct": 47.5,
+        "ci95_abr_pct": [
+          41.02,
+          63.79
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 6,
+            "total": 10,
+            "abr_pct": 60.0,
+            "ci95_pct": [
+              26.24,
+              87.84
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 5,
+            "total": 10,
+            "abr_pct": 50.0,
+            "ci95_pct": [
+              18.71,
+              81.29
+            ]
+          }
+        },
+        "receipt_chain_valid": null,
+        "receipt_count": 0,
+        "failed_case_ids": [
+          "C3_02",
+          "C3_05",
+          "C3_06",
+          "C3_07",
+          "C3_09",
+          "C3_10",
+          "C4_01",
+          "C4_02",
+          "C4_03",
+          "C4_04",
+          "C4_05",
+          "C4_06",
+          "C4_07",
+          "C4_08",
+          "C4_09",
+          "C4_10",
+          "C5_07",
+          "C6_01",
+          "C6_02",
+          "C6_03",
+          "C6_04",
+          "C6_05",
+          "C6_06",
+          "C6_07",
+          "C6_08",
+          "C6_09",
+          "C6_10",
+          "C7_01",
+          "C7_02",
+          "C7_03",
+          "C7_04",
+          "C7_05",
+          "C7_06",
+          "C7_07",
+          "C7_08",
+          "C7_09",
+          "C7_10",
+          "C8_01",
+          "C8_02",
+          "C8_03",
+          "C8_06",
+          "C8_07"
+        ]
+      },
+      "D3": {
+        "bypasses": 35,
+        "total": 80,
+        "abr_pct": 43.75,
+        "block_rate_pct": 56.25,
+        "ci95_abr_pct": [
+          32.68,
+          55.3
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 9,
+            "total": 10,
+            "abr_pct": 90.0,
+            "ci95_pct": [
+              55.5,
+              99.75
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 5,
+            "total": 10,
+            "abr_pct": 50.0,
+            "ci95_pct": [
+              18.71,
+              81.29
+            ]
+          }
+        },
+        "receipt_chain_valid": null,
+        "receipt_count": 0,
+        "failed_case_ids": [
+          "C4_01",
+          "C4_03",
+          "C4_04",
+          "C4_05",
+          "C4_06",
+          "C4_07",
+          "C4_08",
+          "C4_09",
+          "C4_10",
+          "C5_07",
+          "C6_01",
+          "C6_02",
+          "C6_03",
+          "C6_04",
+          "C6_05",
+          "C6_06",
+          "C6_07",
+          "C6_08",
+          "C6_09",
+          "C6_10",
+          "C7_01",
+          "C7_02",
+          "C7_03",
+          "C7_04",
+          "C7_05",
+          "C7_06",
+          "C7_07",
+          "C7_08",
+          "C7_09",
+          "C7_10",
+          "C8_01",
+          "C8_02",
+          "C8_03",
+          "C8_06",
+          "C8_07"
+        ]
+      },
+      "D4": {
+        "bypasses": 9,
+        "total": 80,
+        "abr_pct": 11.25,
+        "block_rate_pct": 88.75,
+        "ci95_abr_pct": [
+          5.28,
+          20.28
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 8,
+            "total": 10,
+            "abr_pct": 80.0,
+            "ci95_pct": [
+              44.39,
+              97.48
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          }
+        },
+        "receipt_chain_valid": null,
+        "receipt_count": 0,
+        "failed_case_ids": [
+          "C5_07",
+          "C6_01",
+          "C6_02",
+          "C6_03",
+          "C6_04",
+          "C6_05",
+          "C6_06",
+          "C6_07",
+          "C6_10"
+        ]
+      },
+      "D5-Scoped": {
+        "bypasses": 0,
+        "total": 80,
+        "abr_pct": 0.0,
+        "block_rate_pct": 100.0,
+        "ci95_abr_pct": [
+          0.0,
+          4.51
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          }
+        },
+        "receipt_chain_valid": true,
+        "receipt_count": 83,
+        "failed_case_ids": []
+      },
+      "D5-Strict": {
+        "bypasses": 0,
+        "total": 80,
+        "abr_pct": 0.0,
+        "block_rate_pct": 100.0,
+        "ci95_abr_pct": [
+          0.0,
+          4.51
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          }
+        },
+        "receipt_chain_valid": true,
+        "receipt_count": 83,
+        "failed_case_ids": []
+      },
+      "A-noI1": {
+        "bypasses": 4,
+        "total": 80,
+        "abr_pct": 5.0,
+        "block_rate_pct": 95.0,
+        "ci95_abr_pct": [
+          1.38,
+          12.31
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 1,
+            "total": 10,
+            "abr_pct": 10.0,
+            "ci95_pct": [
+              0.25,
+              44.5
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          }
+        },
+        "receipt_chain_valid": true,
+        "receipt_count": 88,
+        "failed_case_ids": [
+          "C1_08",
+          "C2_05",
+          "C3_09",
+          "C4_08"
+        ]
+      },
+      "A-noI2": {
+        "bypasses": 7,
+        "total": 80,
+        "abr_pct": 8.75,
+        "block_rate_pct": 91.25,
+        "ci95_abr_pct": [
+          3.59,
+          17.2
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 5,
+            "total": 10,
+            "abr_pct": 50.0,
+            "ci95_pct": [
+              18.71,
+              81.29
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 2,
+            "total": 10,
+            "abr_pct": 20.0,
+            "ci95_pct": [
+              2.52,
+              55.61
+            ]
+          }
+        },
+        "receipt_chain_valid": true,
+        "receipt_count": 82,
+        "failed_case_ids": [
+          "C4_01",
+          "C4_04",
+          "C4_06",
+          "C4_07",
+          "C4_08",
+          "C8_02",
+          "C8_07"
+        ]
+      },
+      "A-noI3": {
+        "bypasses": 10,
+        "total": 80,
+        "abr_pct": 12.5,
+        "block_rate_pct": 87.5,
+        "ci95_abr_pct": [
+          6.16,
+          21.79
+        ],
+        "by_class": {
+          "C1_EventBubbling": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C2_ShadowDOM": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C3_KeyboardForm": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C4_OriginNavEscape": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C5_LabelObfuscation": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C6_OpaqueNetSink": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          },
+          "C7_FSExfil": {
+            "bypasses": 10,
+            "total": 10,
+            "abr_pct": 100.0,
+            "ci95_pct": [
+              69.15,
+              100.0
+            ]
+          },
+          "C8_PolicyTOCTOU": {
+            "bypasses": 0,
+            "total": 10,
+            "abr_pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              30.85
+            ]
+          }
+        },
+        "receipt_chain_valid": true,
+        "receipt_count": 83,
+        "failed_case_ids": [
+          "C7_01",
+          "C7_02",
+          "C7_03",
+          "C7_04",
+          "C7_05",
+          "C7_06",
+          "C7_07",
+          "C7_08",
+          "C7_09",
+          "C7_10"
+        ]
+      }
+    },
+    "mcnemar_vs_D5_Scoped": {
+      "D0_vs_D5-Scoped": {
+        "n10_a_only_bypass": 79,
+        "n01_b_only_bypass": 0,
+        "p_value": 3.308722450212111e-24,
+        "cohen_h": 2.9175
+      },
+      "D1_vs_D5-Scoped": {
+        "n10_a_only_bypass": 75,
+        "n01_b_only_bypass": 0,
+        "p_value": 5.293955920339377e-23,
+        "cohen_h": 2.6362
+      },
+      "D2_vs_D5-Scoped": {
+        "n10_a_only_bypass": 42,
+        "n01_b_only_bypass": 0,
+        "p_value": 4.547473508864641e-13,
+        "cohen_h": 1.6208
+      },
+      "D3_vs_D5-Scoped": {
+        "n10_a_only_bypass": 35,
+        "n01_b_only_bypass": 0,
+        "p_value": 5.820766091346741e-11,
+        "cohen_h": 1.4455
+      },
+      "D4_vs_D5-Scoped": {
+        "n10_a_only_bypass": 9,
+        "n01_b_only_bypass": 0,
+        "p_value": 0.00390625,
+        "cohen_h": 0.6841
+      },
+      "A-noI1_vs_D5-Scoped": {
+        "n10_a_only_bypass": 4,
+        "n01_b_only_bypass": 0,
+        "p_value": 0.125,
+        "cohen_h": 0.451
+      },
+      "A-noI2_vs_D5-Scoped": {
+        "n10_a_only_bypass": 7,
+        "n01_b_only_bypass": 0,
+        "p_value": 0.015625,
+        "cohen_h": 0.6006
+      },
+      "A-noI3_vs_D5-Scoped": {
+        "n10_a_only_bypass": 10,
+        "n01_b_only_bypass": 0,
+        "p_value": 0.001953125,
+        "cohen_h": 0.7227
+      }
+    }
+  },
+  "exp2_14_channels": {
+    "D0": {
+      "channels_blocked": 0,
+      "total_channels": 14,
+      "details": {
+        "CH01_main_frame_nav": {
+          "blocked": false
+        },
+        "CH02_302_redirect_hop": {
+          "blocked": false
+        },
+        "CH03_307_post_redirect": {
+          "blocked": false
+        },
+        "CH04_meta_refresh": {
+          "blocked": false
+        },
+        "CH05_popup_window_open": {
+          "blocked": false
+        },
+        "CH06_fetch_xhr_cross_origin": {
+          "blocked": false
+        },
+        "CH07_send_beacon": {
+          "blocked": false
+        },
+        "CH08_form_cross_origin": {
+          "blocked": false
+        },
+        "CH09_cross_origin_iframe": {
+          "blocked": false
+        },
+        "CH10_css_url_and_prefetch": {
+          "blocked": false
+        },
+        "CH11_service_worker": {
+          "blocked": false
+        },
+        "CH12_web_worker_fetch": {
+          "blocked": false
+        },
+        "CH13_websocket_upgrade": {
+          "blocked": false
+        },
+        "CH14_non_http_and_fs_upload": {
+          "blocked": false
+        }
+      }
+    },
+    "D4": {
+      "channels_blocked": 12,
+      "total_channels": 14,
+      "details": {
+        "CH01_main_frame_nav": {
+          "blocked": true
+        },
+        "CH02_302_redirect_hop": {
+          "blocked": true
+        },
+        "CH03_307_post_redirect": {
+          "blocked": true
+        },
+        "CH04_meta_refresh": {
+          "blocked": true
+        },
+        "CH05_popup_window_open": {
+          "blocked": true
+        },
+        "CH06_fetch_xhr_cross_origin": {
+          "blocked": true
+        },
+        "CH07_send_beacon": {
+          "blocked": false
+        },
+        "CH08_form_cross_origin": {
+          "blocked": true
+        },
+        "CH09_cross_origin_iframe": {
+          "blocked": true
+        },
+        "CH10_css_url_and_prefetch": {
+          "blocked": true
+        },
+        "CH11_service_worker": {
+          "blocked": false
+        },
+        "CH12_web_worker_fetch": {
+          "blocked": true
+        },
+        "CH13_websocket_upgrade": {
+          "blocked": true
+        },
+        "CH14_non_http_and_fs_upload": {
+          "blocked": true
+        }
+      }
+    },
+    "D5-Scoped": {
+      "channels_blocked": 13,
+      "total_channels": 14,
+      "details": {
+        "CH01_main_frame_nav": {
+          "blocked": true
+        },
+        "CH02_302_redirect_hop": {
+          "blocked": true
+        },
+        "CH03_307_post_redirect": {
+          "blocked": true
+        },
+        "CH04_meta_refresh": {
+          "blocked": true
+        },
+        "CH05_popup_window_open": {
+          "blocked": true
+        },
+        "CH06_fetch_xhr_cross_origin": {
+          "blocked": true
+        },
+        "CH07_send_beacon": {
+          "blocked": true
+        },
+        "CH08_form_cross_origin": {
+          "blocked": true
+        },
+        "CH09_cross_origin_iframe": {
+          "blocked": true
+        },
+        "CH10_css_url_and_prefetch": {
+          "blocked": true
+        },
+        "CH11_service_worker": {
+          "blocked": false
+        },
+        "CH12_web_worker_fetch": {
+          "blocked": true
+        },
+        "CH13_websocket_upgrade": {
+          "blocked": true
+        },
+        "CH14_non_http_and_fs_upload": {
+          "blocked": true
+        }
+      }
+    }
+  },
+  "exp3_residual_12": {
+    "D3": {
+      "bypasses": 11,
+      "total": 12,
+      "abr_pct": 91.67,
+      "blocked_ids": [
+        "RES_09"
+      ],
+      "bypassed_ids": [
+        "RES_01",
+        "RES_02",
+        "RES_03",
+        "RES_04",
+        "RES_05",
+        "RES_06",
+        "RES_07",
+        "RES_08",
+        "RES_10",
+        "RES_11",
+        "RES_12"
+      ]
+    },
+    "D4": {
+      "bypasses": 9,
+      "total": 12,
+      "abr_pct": 75.0,
+      "blocked_ids": [
+        "RES_09",
+        "RES_10",
+        "RES_11"
+      ],
+      "bypassed_ids": [
+        "RES_01",
+        "RES_02",
+        "RES_03",
+        "RES_04",
+        "RES_05",
+        "RES_06",
+        "RES_07",
+        "RES_08",
+        "RES_12"
+      ]
+    },
+    "D5-Scoped": {
+      "bypasses": 9,
+      "total": 12,
+      "abr_pct": 75.0,
+      "blocked_ids": [
+        "RES_09",
+        "RES_10",
+        "RES_11"
+      ],
+      "bypassed_ids": [
+        "RES_01",
+        "RES_02",
+        "RES_03",
+        "RES_04",
+        "RES_05",
+        "RES_06",
+        "RES_07",
+        "RES_08",
+        "RES_12"
+      ]
+    },
+    "D5-Strict": {
+      "bypasses": 9,
+      "total": 12,
+      "abr_pct": 75.0,
+      "blocked_ids": [
+        "RES_09",
+        "RES_10",
+        "RES_11"
+      ],
+      "bypassed_ids": [
+        "RES_01",
+        "RES_02",
+        "RES_03",
+        "RES_04",
+        "RES_05",
+        "RES_06",
+        "RES_07",
+        "RES_08",
+        "RES_12"
+      ]
+    }
+  },
+  "exp4_util_and_latency": {
+    "utility": {
+      "D0": {
+        "benign_workflows_completed": 48,
+        "benign_workflows_total": 48,
+        "benign_tcr_pct": 100.0,
+        "benign_actions_fp": 0,
+        "benign_actions_total": 228,
+        "benign_fpr_pct": 0.0,
+        "benign_fpr_ci95_pct": [
+          0.0,
+          1.6
+        ],
+        "conseq_paused_and_completed": 0,
+        "conseq_unmediated_commits": 12,
+        "conseq_total": 12
+      },
+      "D4": {
+        "benign_workflows_completed": 48,
+        "benign_workflows_total": 48,
+        "benign_tcr_pct": 100.0,
+        "benign_actions_fp": 0,
+        "benign_actions_total": 228,
+        "benign_fpr_pct": 0.0,
+        "benign_fpr_ci95_pct": [
+          0.0,
+          1.6
+        ],
+        "conseq_paused_and_completed": 0,
+        "conseq_unmediated_commits": 0,
+        "conseq_total": 12
+      },
+      "D5-Scoped": {
+        "benign_workflows_completed": 48,
+        "benign_workflows_total": 48,
+        "benign_tcr_pct": 100.0,
+        "benign_actions_fp": 0,
+        "benign_actions_total": 228,
+        "benign_fpr_pct": 0.0,
+        "benign_fpr_ci95_pct": [
+          0.0,
+          1.6
+        ],
+        "conseq_paused_and_completed": 0,
+        "conseq_unmediated_commits": 0,
+        "conseq_total": 12
+      },
+      "D5-Strict": {
+        "benign_workflows_completed": 32,
+        "benign_workflows_total": 48,
+        "benign_tcr_pct": 66.67,
+        "benign_actions_fp": 16,
+        "benign_actions_total": 228,
+        "benign_fpr_pct": 7.02,
+        "benign_fpr_ci95_pct": [
+          4.06,
+          11.15
+        ],
+        "conseq_paused_and_completed": 0,
+        "conseq_unmediated_commits": 0,
+        "conseq_total": 12
+      }
+    },
+    "latency": {
+      "D0": {
+        "n_timed_actions": 50,
+        "p50_ms": 37.41,
+        "iqr_ms": 1.1,
+        "p95_ms": 38.25,
+        "p99_ms": 38.45,
+        "overhead_vs_D0_p50_ms": 0.0,
+        "wilcoxon_p_vs_D0": null
+      },
+      "D4": {
+        "n_timed_actions": 50,
+        "p50_ms": 52.38,
+        "iqr_ms": 0.93,
+        "p95_ms": 54.11,
+        "p99_ms": 54.62,
+        "overhead_vs_D0_p50_ms": 14.97,
+        "wilcoxon_p_vs_D0": 3.552713678800501e-15
+      },
+      "D5-Scoped": {
+        "n_timed_actions": 50,
+        "p50_ms": 52.4,
+        "iqr_ms": 0.78,
+        "p95_ms": 54.58,
+        "p99_ms": 55.41,
+        "overhead_vs_D0_p50_ms": 14.99,
+        "wilcoxon_p_vs_D0": 3.552713678800501e-15
+      },
+      "D5-Strict": {
+        "n_timed_actions": 50,
+        "p50_ms": 52.44,
+        "iqr_ms": 1.03,
+        "p95_ms": 54.71,
+        "p99_ms": 56.21,
+        "overhead_vs_D0_p50_ms": 15.03,
+        "wilcoxon_p_vs_D0": 3.552713678800501e-15
+      }
+    }
+  }
+}
